@@ -99,10 +99,10 @@ Ray (tanh or relu) and SB output actions in the range of -2.35 to 2.35.
   - Check the Ray with Cuda. Note: it is possible since the Master thread is using GPU for the SGD and slave thread 1 CPU for the environmental interactions. For more CPUs or GPUs there is an error from the environment.
 
 - 14/07/21 - Catch up meeting 
- - Change the MLP to RNN. (Not possible at stable-baseline3 PPO the use of RNN instead of MLP policy)
- - Frame window on states [#49](https://github.com/aidudezzz/deepworlds/pull/49).
- - Add the velocity of the robot as a state. Velocity on axis z only [#49](https://github.com/aidudezzz/deepworlds/pull/49).
- - Add on reward term: current_pos - prev_pos,  [wandb link](https://wandb.ai/nickkok/Deepbots-khr3hv-SB-reward-weight,prev_pos,obs-x,y,z,vel-done-0.5-RNN-5,clip_range-0.2,lr-0.0001?workspace=user-nickkok)
+  - Change the MLP to RNN. (Not possible at stable-baseline3 PPO the use of RNN instead of MLP policy)
+  - Frame window on states [#49](https://github.com/aidudezzz/deepworlds/pull/49).
+  - Add the velocity of the robot as a state. Velocity on axis z only [#49](https://github.com/aidudezzz/deepworlds/pull/49).
+  - Add on reward term: current_pos - prev_pos,  [wandb link](https://wandb.ai/nickkok/Deepbots-khr3hv-SB-reward-weight,prev_pos,obs-x,y,z,vel-done-0.5-RNN-5,clip_range-0.2,lr-0.0001?workspace=user-nickkok)
  
 
 
