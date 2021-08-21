@@ -27,7 +27,16 @@ Finally, since the purpose is to have a reusable environment I  dedicate a consi
 <a id="org46b6778"></a>
 ## Completed Work
 
-
+- Make the cartpole example to be used with stable-baseline PPO [#43](https://github.com/aidudezzz/deepworlds/pull/43) -Merged. 
+- Create a docker image for deepbot framework, which combine Stable-Baseline and Ray framework [#91](https://github.com/aidudezzz/deepbots/pull/91) - Merged.  
+- Finalize the khr-3hv environment [#49](https://github.com/aidudezzz/deepworlds/pull/49), which 
+   - Works with Ray and Stable-Baseline PPO, 
+   - Logging on Wandb website, 
+   - Having step-by-step documentation,
+- Finalize the Nao environment [](), which
+   - Works with Ray and Stable-Baseline PPO, 
+   - Logging on Wandb website, 
+   - Having step-by-step documentation,
 
 <a id="org3bfffbf"></a>
 ## Enhancements / To be done / Optional
