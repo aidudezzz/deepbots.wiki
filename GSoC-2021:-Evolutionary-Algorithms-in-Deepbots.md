@@ -1,9 +1,12 @@
 # Table of Contents
 
-1. [Project Description]()
+1. [Project Description]()  
+     i. [Introduction]()  
+    ii. [PyGAD]()  
+   iii. [CartPole Problem]()  
+    iv. [Problems Faced]()  
 2. [Project Work]()
 3. [Future Work]()
-5. [Project Status]()
 4. [Work Timeline]()
 
 # Project Description
@@ -42,33 +45,57 @@ The goal of the cartpole environment is to keep the pole on the cartpole upright
 
 ## Problems Faced
 
-- The `pygad.GA.cal_pop_fitness()` function calculates the fitness for each solution in the population sequentially. This is not suitable for the multi robot implementation of the evolutionary algorithm since it doesn't allow parallelization of the calculation of the fitness function. To get around this, we plan to create a custom `GA_parallel` class which inherits from the `pygad.GA` class and parallelizes the calculation of the fitness of each gene present in the population using an extended version of the EmitterReceiver scheme of communication between the supervisor and the robots present in the Webots world
+- The `pygad.GA.cal_pop_fitness()` function calculates the fitness for each solution in the population sequentially. This is not suitable for the multi robot implementation of the evolutionary algorithm since it doesn't allow parallelization of the calculation of the fitness function. To get around this, we plan to create a custom class which inherits from the `pygad.GA` class and parallelizes the calculation of the fitness of each gene present in the population using an extended version of the EmitterReceiver scheme of communication between the supervisor and the robots present in the Webots world.
+
+- The `pygad.GA.run()` method calls the `cal_pop_fitness` function twice which in turn calls the `fitness_func()` once. Thus the `fitness_func` which is responsible for calculating the fitness of each gene and also for interfacing the genetic algorithm with the simulation running in Webots is called twice per generation and hence, the cartpole in the environment runs twice per gene which is unnecessary. We plan to go around this by re-defining the `run` function in the custom class mentioned above such that it calculates the fitness of each gene only once per generation.
+
 - The EmitterReceiver scheme by default used just one channel of communication between the supervisor and the robot present in the environment. This scheme has been developed keeping in mind a single robot case and breaks in case of multiple robots present in the environment since there's a problem of overlap of messages between last step and the current step as described [here](). We get around this by creating separate channels (i.e. separate emitter - receiver pairs for each robot). 
 
+# Completed Work
 
-# Project Work
-
-The following work was done during the course of Google Summer of Code (To Be Updated)
+The following work was done during the course of Google Summer of Code 2021
 
 ### Adding Changelog to Deepbots
+
+This PR adds a github workflow to deepbots which generates / updates a changelog everytime a new commit is pushed
 - [PR #87 to deepbots - added changelog](https://github.com/aidudezzz/deepbots/pull/87)
 
-###  Adding a multi-cartpole world to deepworld
+###  Adding a multi-cartpole environment to deepworlds
+
+The muti-cartpole webots environment consists of 9 robots arranged in a 3x3 grid world. Each robot has an individual emitter-receiver pair and communicates with the supervisor using a separate individual channels. This environment can facilitate prototyping of multi-agent reinforcement learning algorithms in webots, parallelization of the genetic algorithm, etc. among many other applications. In the example given below, each robot is being trained using Proximal Policy Optimization
+  
 - [PR #48 to deepworlds - Added multi-cartpole example](https://github.com/aidudezzz/deepworlds/pull/48)
 
+Training GIF:  
+![multi-cartpole training](https://github.com/eellak/gsoc2021-deepbots-evo/blob/dev/examples/multi_cartpole/images/multi_cartpole.gif)
+
 ### Adding SupervisorEvolutionary class to deepbots 
+
+This PR integrates the base class for implementing all the evolutionary algorithms. The model is initialized with an input of the model to be trained (the `SupervisorEvolutionary` class supports PyTorch models). The class has cuda support for the PyTorch models and also facilitates logging via [Weights and Biases](https://wandb.ai/site)
+
  - [PR #93 to deepbots - Added SupervisorEvolutinary class](https://github.com/aidudezzz/deepbots/pull/93)
 
 ### Deepworlds environment for evolutionary algorithm using single cartpole
+
 - [PR #46 to deepworlds - Added Cartpole Evolutionary example](https://github.com/aidudezzz/deepworlds/pull/46)
 
-### Deepworlds environment for evolutionary algorithm using multiple cartpoles
-- [PR #49 to deepworlds - Added Multi Cartpole Evolutionary example]()
+The cartpole evolutionary example implements the training of a single cartpole robot using the genetic algorithm. The algorithm is trained for 75 generations and the performance is as given below.
 
-### Relevant Issues
+![Best Fitness vs Generation](https://github.com/eellak/gsoc2021-deepbots-evo/blob/evolutionary/examples/evolutionary/cartpole_evolutionary/images/GA_cartpole_performance.png)
 
-- [Add Changelog in README]
-- [Extend deepbots to support Evolutionary ALgorithms]
+Training GIF:  
+![Training](https://github.com/eellak/gsoc2021-deepbots-evo/blob/evolutionary/examples/evolutionary/cartpole_evolutionary/images/Peek%202021-08-23%2022-27.gif)
+
+# Work to do
+
+- [ ] Extending the `SupervisorEvolutionary` class to support multiple robots
+- [ ] Add multi-carpole evolutionary example to deepworlds
+
+# Relevant Issues
+
+- [Add Changelog in README](https://github.com/aidudezzz/deepbots/issues/41)
+- [Extend deepbots to support Evolutionary ALgorithms](https://github.com/aidudezzz/deepbots/issues/86)
+- [Tracker Issue](https://github.com/aidudezzz/deepbots/issues/90)
 
 # Future Work
 
@@ -76,6 +103,63 @@ Future work can involve building other webots worlds supporting Evolutionary Alg
 
 # Work Timeline
 
-To Be Updated
+* 19/05/21 - Initial Meeting
+  * Check the changelog PR
+  * Go through resources for Genetic Algorithms and PyGAD
+  * Look into spawning multiple robot grids in Webots
+  * Open a tracker issue
+
+* 02/06/21 - Catch up Meeting
+  * Check the emitter-receiver scheme for multiple robots  
+  * Create a webots world with two cartpoles  
+
+* 09/06/21 - Catch up Meeting
+  * Scale the multi-cartpole example to 9 robots present in a 3 x 3 grid
+  * Look into PyGAD
+  * Run a simplified cartpole example using pygad
+
+* 18/06/21 - Catch up Meeting
+  * Look into using pygad to train neural networks - decide the best option out of TorchGA and KeraGA
+  * Create a single cartpole example for training a Neural Network using pygad (genetic algorithm)
+
+* 30/06/21 - Catch up Meeting 
+  * Look into the custom data method for communication in Webots
+  * Implement the class for supporting the training of a single cartpole using GA
+  * Basic API for the `SupervisorEvolutionary` class
+
+```
+SupervisorEvolutionary(extend SupervisorEnv)
+| --- init()
+| --- env
+| --- methods and attributes for interfacing with webots
+| --- type of model (take argument as string / model)
+|      | --- mlp, recurrent, etc.
+|      | --- layer sizes
+|      | --- activations
+| --- loss function (take argument as string / class)
+| --- kwargs for pygad.GA
+| --- utilities
+|      | --- plotting
+|      | --- logging and debugging
+|      | --- tensorboard / wandb integration
+```
+
+* 07/07/21 - Catch up Meeting
+  * Discussion about the communication problem in `EmitterReceiver` scheme in case of multiple robots
+
+* 14/07/21 - Catch up Meeting
+  * Debugging the multi-cartpole example
+  * Discussion about the `SupervisorEvolutionary` class
+
+* 28/07/21 - Catch up Meeting
+  * Debugging the single cartpole evolutionary example.
+  * Analysing the performance of the cartpole evolutionary example for different hyperparameters.
+  * Discussion about the problem of the simulation running twice per gene.
+
+* 17/08/21 - Catch up Meeting
+  * Come up with a solution for the problem of the simulation running twice per generation
+  * Come up with an approach for parallelizing the fitness calculation in the multi-cartpole evolutionary example
+  * Final Report discussion
+
 
 
