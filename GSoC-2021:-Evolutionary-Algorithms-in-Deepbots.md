@@ -1,18 +1,22 @@
 # Table of Contents
 
-1. [Project Description]()  
-     i. [Introduction]()  
-    ii. [PyGAD]()  
-   iii. [CartPole Problem]()  
-    iv. [Problems Faced]()  
-2. [Project Work]()
-3. [Future Work]()
-4. [Work Timeline]()
+1. [Project Description](#org405e001)  
+     i. [Introduction](#org405e0011)  
+    ii. [PyGAD](#org405e0012)  
+   iii. [CartPole Problem](#org405e0013)  
+    iv. [Problems Faced](#org405e0014)  
+2. [Completed Work](#org405e002)
+3. [Work to do](#org405e003)
+4. [Relevant Issues](#org405e004)
+4. [Future Work](#org405e005)
+5. [Weekly Updates (Timeline)](#org405e006)
 
+<a id="org405e001"></a>
 # Project Description
 
 Mentors: [Manos Kirtas](https://github.com/ManosMagnus), [Kostas Tsampazis](https://github.com/tsampazk)
 
+<a id="org405e0011"></a>
 ## Introduction
 
 Deepbots was originally developed as an easy interface between Reinforcement Learnign Algorithms as the simulator Webots. However, the current structure of Deepbots allows to easily extend the library to support evolutionary algorithms. The main aim of this project was to integrate the feature to support implementation of the Genetic Algorithm into Deepbots. 
@@ -23,6 +27,7 @@ In an evolutionary algorithm a population of agents are trained and mutated to s
 
 A `SupervisorEvolutionary` class is added to Deepbots to support evolutionary algorithms. A simple EmitterReceiver Scheme can be used for the communication between the supervisor and the robot in case of single robot environments. For multi-robot environments, we use an extended version of the EmitterReceiver Scheme wherein the supervisor communicates with each robot present in the world using separate channels and separate emitter-receiver pairs.
 
+<a id="org405e0012"></a>
 ## PyGAD
 
 PyGAD is a Genetic algorithms framework for python, which provides an array of different approaches made available through different levels of abstractions. A Genetic Algorithm can be instantiated as an instance of the pygad.GA class. The `pygad.GA` has different methods which handle the different stages of the genetic algorithm namely:
@@ -35,22 +40,25 @@ PyGAD is a Genetic algorithms framework for python, which provides an array of d
 
 This class can further be supplied with the particular fitness function that the user wants to use and other parameters to specify crossover schemes, etc. This framework has been integrated into deepbots using a base class `SupervisorEvolutionary` which acts as a wrapper to the `pygad.GA` class.
 
+<a id="org405e0013"></a>
 ## The CartPole problem
-The [cartpole environment](https://github.com/aidudezzz/deepworlds/tree/dev/examples/cartpole) in [deepworlds]() is an extension of the classic [classic cartpole]() problem from [OpenAI]() gym to the Webots simulator. Most of the work done during the project was done by prototyping the code on the CartPole environment and later generalizing it. The example has been implemented in two forms:
+The [cartpole environment](https://github.com/aidudezzz/deepworlds/tree/dev/examples/cartpole) in [deepworlds](https://github.com/aidudezzz/deepworlds) is an extension of the classic [classic cartpole](https://gym.openai.com/envs/CartPole-v0/) problem from [OpenAI](https://gym.openai.com/) gym to the Webots simulator. Most of the work done during the project was done by prototyping the code on the CartPole environment and later generalizing it. The example has been implemented in two forms:
 
 - CartPole with discrete action space
 - CartPole with continuous action space
 
 The goal of the cartpole environment is to keep the pole on the cartpole upright. This is done by taking actions which move the cartpole to left or right and providing a reward of 1 for every time-step the pole is upright.
 
+<a id="org405e0014"></a>
 ## Problems Faced
 
 - The `pygad.GA.cal_pop_fitness()` function calculates the fitness for each solution in the population sequentially. This is not suitable for the multi robot implementation of the evolutionary algorithm since it doesn't allow parallelization of the calculation of the fitness function. To get around this, we plan to create a custom class which inherits from the `pygad.GA` class and parallelizes the calculation of the fitness of each gene present in the population using an extended version of the EmitterReceiver scheme of communication between the supervisor and the robots present in the Webots world.
 
 - The `pygad.GA.run()` method calls the `cal_pop_fitness` function twice which in turn calls the `fitness_func()` once. Thus the `fitness_func` which is responsible for calculating the fitness of each gene and also for interfacing the genetic algorithm with the simulation running in Webots is called twice per generation and hence, the cartpole in the environment runs twice per gene which is unnecessary. We plan to go around this by re-defining the `run` function in the custom class mentioned above such that it calculates the fitness of each gene only once per generation.
 
-- The EmitterReceiver scheme by default used just one channel of communication between the supervisor and the robot present in the environment. This scheme has been developed keeping in mind a single robot case and breaks in case of multiple robots present in the environment since there's a problem of overlap of messages between last step and the current step as described [here](). We get around this by creating separate channels (i.e. separate emitter - receiver pairs for each robot). 
+- The EmitterReceiver scheme by default used just one channel of communication between the supervisor and the robot present in the environment. This scheme has been developed keeping in mind a single robot case and breaks in case of multiple robots present in the environment since there's a problem of overlap of messages between last step and the current step as described [here](https://github.com/cyberbotics/webots/issues/1384). We get around this by creating separate channels (i.e. separate emitter - receiver pairs for each robot). 
 
+<a id="org405e002"></a>
 # Completed Work
 
 The following work was done during the course of Google Summer of Code 2021
@@ -86,22 +94,26 @@ The cartpole evolutionary example implements the training of a single cartpole r
 Training GIF:  
 ![Training](https://github.com/eellak/gsoc2021-deepbots-evo/blob/evolutionary/examples/evolutionary/cartpole_evolutionary/images/Peek%202021-08-23%2022-27.gif)
 
+<a id="org405e003"></a>
 # Work to do
 
 - [ ] Extending the `SupervisorEvolutionary` class to support multiple robots
 - [ ] Add multi-carpole evolutionary example to deepworlds
 
+<a id="org405e004"></a>
 # Relevant Issues
 
 - [Add Changelog in README](https://github.com/aidudezzz/deepbots/issues/41)
 - [Extend deepbots to support Evolutionary ALgorithms](https://github.com/aidudezzz/deepbots/issues/86)
 - [Tracker Issue](https://github.com/aidudezzz/deepbots/issues/90)
 
+<a id="org405e005"></a>
 # Future Work
 
 Future work can involve building other webots worlds supporting Evolutionary Algorithms
 
-# Work Timeline
+<a id="org405e006"></a>
+# Weekly Updates (Timeline)
 
 * 19/05/21 - Initial Meeting
   * Check the changelog PR
