@@ -30,6 +30,8 @@ Note:
 
 We could consider both of them as python libraries that we install in our system and then we could use the implemented RL algorithms just by calling them as a function. 
 
+3. [Weights & Biases](https://wandb.ai/) (wandb) take care of the tracking and visualizing of ML model metrics.
+
 <a id="org46b6778"></a>
 ## Completed Work
 ###  Make the cartpole example to be used with stable-baseline PPO [#43](https://github.com/aidudezzz/deepworlds/pull/43) -Merged. 
