@@ -28,7 +28,7 @@ Note:
 1. [Stable Baselines](https://stable-baselines.readthedocs.io/en/master/) is an open-source library that contains a set of improved implementations of Reinforcement Learning (RL) algorithms based on OpenAI [Baselines](https://github.com/openai/baselines). 
 2. [RLlib](https://docs.ray.io/en/master/rllib.html) is an open-source library for reinforcement learning, based on [Ray](https://docs.ray.io/en/master/index.html), that offers both high scalability and a unified API for a variety of applications.
 
-We could consider both of them as python libraries that we install in our system and then we could use the implemented algorithms just by calling them as a function. 
+We could consider both of them as python libraries that we install in our system and then we could use the implemented RL algorithms just by calling them as a function. 
 
 <a id="org46b6778"></a>
 ## Completed Work
