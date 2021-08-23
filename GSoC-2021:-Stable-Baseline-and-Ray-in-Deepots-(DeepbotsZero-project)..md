@@ -24,22 +24,116 @@ I planned to use the Proximal Policy Optimization ([PPO](https://stable-baseline
 
 Finally, since the purpose is to have a reusable environment I  dedicate a considerable amount of effort to documenting examples of usage and possible parameters that can be taken into account. I addition, I have created a docker image, allowing the user for greater ease of use of configuration enforcing consistency across different platforms. 
 
+Note:
+1. [Stable Baselines](https://stable-baselines.readthedocs.io/en/master/) is an open-source library that contains a set of improved implementations of Reinforcement Learning (RL) algorithms based on OpenAI [Baselines](https://github.com/openai/baselines). 
+2. [RLlib](https://docs.ray.io/en/master/rllib.html) is an open-source library for reinforcement learning, based on [Ray](https://docs.ray.io/en/master/index.html), that offers both high scalability and a unified API for a variety of applications.
+
+We could consider both of them as python libraries that we install in our system and then we could use the implemented algorithms just by calling them as a function. 
+
 <a id="org46b6778"></a>
 ## Completed Work
+###  Make the cartpole example to be used with stable-baseline PPO [#43](https://github.com/aidudezzz/deepworlds/pull/43) -Merged. 
+ I have worked in an easy, already implemented, environment to understand better the [Webot](https://www.cyberbotics.com/) and the [Robot-Supervisor](https://github.com/aidudezzz/deepbots#combined-robot-supervisor-scheme) scheme from deepbots. I had used the PPO algorithm from Stable-Baselines for training on the cartpole agent. 
 
-- Make the cartpole example to be used with stable-baseline PPO [#43](https://github.com/aidudezzz/deepworlds/pull/43) -Merged. 
-- Create a docker image for deepbot framework, which combine Stable-Baseline and Ray framework [#91](https://github.com/aidudezzz/deepbots/pull/91) - Merged.  
-- Finalize the khr-3hv environment [#49](https://github.com/aidudezzz/deepworlds/pull/49), which 
-   - Works with Ray and Stable-Baseline PPO, 
-   - Logging on Wandb website, 
-   - Having step-by-step documentation,
-- Finalize the Nao environment [](), which
-   - Works with Ray and Stable-Baseline PPO, 
-   - Logging on Wandb website, 
-   - Having step-by-step documentation,
+### Create a docker image for deepbot framework, which combine Stable-Baseline and Ray framework [#91](https://github.com/aidudezzz/deepbots/pull/91) - Merged.  
+  I have created a docker image, for greater ease of use of the configuration of future users. Also, I was needed the docker image to run experiments on my University Cluster. Due to the reason, that is not allowed to install any program on the cluster and I have to provide a docker image, for each of the experiments that I would like to run. 
+
+### Finalize the khr-3hv environment [#49](https://github.com/aidudezzz/deepworlds/pull/49)
+   ![khr-3hv](https://github.com/eellak-gsoc2021/deepbots-stable/blob/dev/examples/khr-3hv/images/khr-3hv.gif?raw=true)
+
+For the use of the RL algorithm, we need a descriptive observation space which is the input of the neural net. Then the neural net decides the actions based on the current state of the agent. We were searching for the best *observation* and *action* space that could help the khr-3hv robot learn to walk further away.
+The latest observation space that has been used is defined in the table below. Also, we are using a time window of the 5, on the observation space. Like that we keep the last 5 observations that have occurred on each episode. So, the total observation space is 5 * 10 = 50.
+
+Num | Observation | Min | Max
+----|-------------|-----|----
+0 | Robot position x-axis | -Inf | Inf
+1 | Robot position y-axis | -Inf | Inf
+2 | Robot position z-axis | -Inf | Inf
+3 | Robot velocity z-axis | 0    | +7
+4 |	LeftAnkle  | -inf | +inf
+5 |	LeftCrus   | -inf | +inf
+6 |	LeftFemur  | -inf | +inf
+7 |	RightAnkle | -inf | +inf
+8 |	RightCrus  | -inf | +inf
+9 |	RightFemur | -inf | +inf
+
+The action space of the agent is defined in the table below:
+
+Num | actuators | Min | Max
+----|-------------|-----|----
+0 |	LeftAnkle  | -2.35 | +2.35     
+1 |	LeftCrus   | -2.35 | +2.35  
+2 |	LeftFemur  | -2.35 | +2.35  
+3 |	RightAnkle | -2.35 | +2.35  
+4 |	RightCrus  | -2.35 | +2.35  
+5 |	RightFemur | -2.35 | +2.35  
+          
+The reward function that we are currently using is:
+
+```python
+reward = 2.5 * self.robot.getPosition()[2] + self.robot.getPosition()[2] - self.prev_pos 
+```
+![reward-plot](https://github.com/eellak-gsoc2021/deepbots-stable/blob/dev/examples/khr-3hv/images/khr3hv_reward.png?raw=true)
+
+which expressing to the agent to walk further away on the z-axis (forward move) and on each timestep to be further away from its previous position.
+
+
+This environment:
+- Works with Ray and Stable-Baseline PPO, 
+- Use logging on Wandb website, 
+- Having step-by-step documentation,
+
+### Finalize the Nao environment [#49](https://github.com/aidudezzz/deepworlds/pull/49)
+  ![Nao](https://github.com/eellak-gsoc2021/deepbots-stable/blob/dev/examples/nao/images/nao.gif?raw=true)
+
+
+The observation space for the Nao environment is defined in the table below. It is, also, uses a time window of the 5, on the observation space. Like that we keep the last 5 observations that have occurred on each episode. So, the total observation space is 5 * 10 = 50.
+
+Num | Observation | Min | Max
+----|-------------|-----|----
+0 | Robot position x-axis | -Inf | Inf
+1 | Robot position y-axis | -Inf | Inf
+2 | Robot position z-axis | -Inf | Inf
+3 | Robot velocity z-axis | 0    | +6.4
+4 |	LAnklePitch | -inf | +inf
+5 |	LHipPitch   | -inf | +inf
+6 |	LKneePitch  | -inf | +inf
+7 |	RAnklePitch | -inf | +inf
+8 |	RHipPitch   | -inf | +inf
+9 |	RKneePitch  | -inf | +inf
+
+The action space of the agent is defined in the table below:
+
+Num | actuators | Min | Max
+----|-------------|-----|----
+0 | LAnklePitch | -1.18 | +0.91
+1 | LHipPitch   | -1.76 | +0.47
+2 | LKneePitch  | -0.08 | +2.10
+3 | RAnklePitch | -1.18 | +0.91
+4 | RHipPitch   | -1.76 | +0.47
+5 | RKneePitch  | -0.08 | +2.10
+          
+
+
+The reward function that we are currently using is:
+
+```python
+reward = 2.5 * self.robot.getPosition()[2] + self.robot.getPosition()[2] - self.prev_pos 
+```
+![reward-plot](https://github.com/eellak-gsoc2021/deepbots-stable/blob/dev/examples/nao/images/reward-nao.png?raw=true)
+
+which expressing to the agent to walk further away on the z-axis (forward move) and on each timestep to be further away from its previous position.
+
+
+This environment: 
+- Works with Ray and Stable-Baseline PPO, 
+- Logging on Wandb website, 
+- Having step-by-step documentation,
+
 
 <a id="org3bfffbf"></a>
 ## Enhancements / To be done / Optional
+* On Nao environment, better tuning of the hyperparameters is needed.
 * Keep the same actions on the time frame of 10. Since the simulator is quite fast this might help the policy.
 * Use TD3 which has a memory buffer. Then compare the results with the PPO.
 * Extend the current API (i.e.,```gym.make("CartPole-v1")``` from [OpenAI gym](https://gym.openai.com/)) to allow other users to create new environments easily.
